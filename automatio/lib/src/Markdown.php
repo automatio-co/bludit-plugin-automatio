@@ -26,6 +26,18 @@ final class Markdown
         return self::title($markdown) === '' ? $markdown : ltrim((string) preg_replace('/^\s*#{1,2}\s+.+?(?:\n|$)/', '', $markdown, 1));
     }
 
+    /**
+     * The answer as Markdown that carries no HTML, no pictures and no address other than http and https,
+     * for a system that keeps its pages in Markdown.
+     */
+    public static function clean(string $markdown): string
+    {
+        $markdown = (string) preg_replace('~!\[[^\]]*\]\((?:[^()\n]++|\([^()\n]*+\))*+\)~', '', $markdown);
+        $markdown = str_replace('<', '&lt;', $markdown);
+        $markdown = (string) preg_replace('~\]\(\s*(?!https?://)[^)\n]*\)~i', '](#)', $markdown);
+        return (string) preg_replace('~^(\s{0,3}\[[^\]\n]+\]:)\s*(?!https?://)\S.*$~im', '$1 #', $markdown);
+    }
+
     public static function toHtml(string $markdown): string
     {
         // Pictures go, and so do links that held only a picture.
